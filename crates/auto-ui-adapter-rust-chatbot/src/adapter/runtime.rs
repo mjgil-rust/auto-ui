@@ -239,10 +239,30 @@ fn load_session_by_name_from_map(
     })
 }
 
+fn resolve_release_dir(app_root: &Path) -> PathBuf {
+    if let Some(target_dir) =
+        std::env::var_os("RUST_CHATBOT_TARGET_DIR").filter(|value| !value.is_empty())
+    {
+        let candidate = PathBuf::from(target_dir).join("release");
+        if candidate.exists() {
+            return candidate;
+        }
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let macos_release = app_root.join("target").join("macos").join("release");
+        if macos_release.exists() {
+            return macos_release;
+        }
+    }
+    app_root.join("target").join("release")
+}
+
 fn require_release_binaries(app_root: &Path, required_binaries: &[&str]) -> Result<()> {
+    let release_dir = resolve_release_dir(app_root);
     let not_executable: Vec<_> = required_binaries
         .iter()
-        .map(|binary| app_root.join("target").join("release").join(binary))
+        .map(|binary| release_dir.join(binary))
         .filter(|path| {
             if !path.exists() {
                 return true; // missing
@@ -276,7 +296,7 @@ fn require_release_binaries(app_root: &Path, required_binaries: &[&str]) -> Resu
 }
 
 fn chatbot_ctl_path(app_root: &Path) -> PathBuf {
-    app_root.join("target").join("release").join("chatbot-ctl")
+    resolve_release_dir(app_root).join("chatbot-ctl")
 }
 
 fn list_chatbot_pids(app_root: &Path) -> Result<HashSet<i32>> {
