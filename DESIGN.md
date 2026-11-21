@@ -325,7 +325,7 @@ Adding a new target should require:
 ### Required capabilities
 
 - Resolve the target repo root.
-- Resolve `target/release/chatbot-ctl` and `target/release/rust-chatbot`.
+- Resolve `chatbot-ctl` and `rust-chatbot` release binaries from `RUST_CHATBOT_TARGET_DIR/release`, `target/macos/release` on macOS when present, or `target/release`.
 - Read provider metadata from `~/.codex-desktop`, `~/.claude-desktop`,
   `~/.gemini-desktop`, `~/.gemini-forge-desktop`, or
   `~/.minimax-forge-desktop`.

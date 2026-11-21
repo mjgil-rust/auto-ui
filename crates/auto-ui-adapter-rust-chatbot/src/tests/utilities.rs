@@ -328,3 +328,33 @@ fn parse_trace_fields_handles_unquoted_session_id() {
         Some("unquoted-session")
     );
 }
+
+#[cfg(target_os = "macos")]
+#[test]
+fn release_binary_resolution_prefers_macos_release_dir_when_present() {
+    let temp = unique_temp_dir("macos-release-dir");
+    let macos_bin_dir = temp.join("target").join("macos").join("release");
+    let stale_bin_dir = temp.join("target").join("release");
+    fs::create_dir_all(&macos_bin_dir).unwrap();
+    fs::create_dir_all(&stale_bin_dir).unwrap();
+
+    let macos_ctl = macos_bin_dir.join("chatbot-ctl");
+    let stale_ctl = stale_bin_dir.join("chatbot-ctl");
+    fs::write(&macos_ctl, "#!/bin/sh\nexit 0\n").unwrap();
+    fs::write(&stale_ctl, "#!/bin/sh\nexit 1\n").unwrap();
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&macos_ctl, fs::Permissions::from_mode(0o755)).unwrap();
+        fs::set_permissions(&stale_ctl, fs::Permissions::from_mode(0o755)).unwrap();
+    }
+
+    assert_eq!(chatbot_ctl_path(&temp), macos_ctl);
+    let macos_app = macos_bin_dir.join("rust-chatbot");
+    fs::write(&macos_app, "#!/bin/sh\nexit 0\n").unwrap();
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&macos_app, fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    assert!(require_release_binaries(&temp, &["chatbot-ctl", "rust-chatbot"]).is_ok());
+    std::fs::remove_dir_all(temp).ok();
+}
