@@ -11,6 +11,7 @@ path = "src/lib.rs"
 anyhow.workspace = true
 auto-ui-adapter-gpui = { path = "../auto-ui-adapter-gpui" }
 auto-ui-adapter-rust-chatbot = { path = "../auto-ui-adapter-rust-chatbot" }
+auto-ui-adapter-terminal = { path = "../auto-ui-adapter-terminal" }
 auto-ui-artifacts = { path = "../auto-ui-artifacts" }
 auto-ui-core = { path = "../auto-ui-core" }
 clap.workspace = true

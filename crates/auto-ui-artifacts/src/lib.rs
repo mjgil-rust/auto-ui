@@ -49,6 +49,10 @@ pub mod artifact_kind {
     pub const CONVERSATION_CSV: &str = "conversation_csv";
     /// Summary markdown document
     pub const SUMMARY_MARKDOWN: &str = "summary_markdown";
+    /// TOML automation script executed by a display-free terminal run
+    pub const AUTOMATION_SCRIPT: &str = "automation_script";
+    /// JSON state snapshot written by the terminal app
+    pub const SNAPSHOT_JSON: &str = "snapshot_json";
     /// All stable artifact kinds
     pub const ALL: &[&str] = &[
         PROGRESS_LOG,
@@ -58,6 +62,8 @@ pub mod artifact_kind {
         TRACE_CSV,
         CONVERSATION_CSV,
         SUMMARY_MARKDOWN,
+        AUTOMATION_SCRIPT,
+        SNAPSHOT_JSON,
     ];
 }
 
@@ -972,6 +978,8 @@ mod tests {
             "trace_csv",
             "conversation_csv",
             "summary_markdown",
+            "automation_script",
+            "snapshot_json",
         ];
         assert_eq!(artifact_kind::ALL.len(), expected_kinds.len());
         for kind in expected_kinds {

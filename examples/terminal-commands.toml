@@ -1,0 +1,17 @@
+version = "1"
+target = "terminal"
+scenario = "commands"
+
+# Display-free run of the terminal's `--automation-run` mode (no window, no
+# desktop input) that types everyday shell commands: cd into a scratch
+# directory, pwd, ls, mkdir + ls a subdirectory, then echo a file and read it
+# back. The adapter creates <output_dir>/scratch with alpha.txt, beta.txt and
+# subdir/, and passes its path to the shell via AUTO_UI_TERMINAL_SCRATCH.
+# Root defaults to $AUTO_UI_TERMINAL_ROOT or ~/git/terminal and the binary
+# defaults to <root>/target/release/terminal.
+[app]
+# root = "/Users/malcom/git/terminal"
+# binary = "target/release/terminal"
+
+[run]
+timeout_ms = 120000

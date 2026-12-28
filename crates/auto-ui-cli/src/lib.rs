@@ -53,7 +53,7 @@ enum Command {
     Run(run_cmd::Args),
     /// Print the JSON schema for report files
     ReportSchema,
-    /// List available automation targets (rust_chatbot, gpui_component_testing)
+    /// List available automation targets (rust_chatbot, gpui_component_testing, terminal)
     Targets,
     /// List scenarios for a target (use --target to filter)
     Scenarios {
@@ -78,6 +78,7 @@ pub fn run() -> anyhow::Result<()> {
         Command::Targets => {
             println!("rust_chatbot");
             println!("gpui_component_testing");
+            println!("terminal");
             Ok(())
         }
         Command::Scenarios { target } => {

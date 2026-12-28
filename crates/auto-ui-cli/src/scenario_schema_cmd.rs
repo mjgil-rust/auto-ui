@@ -17,6 +17,9 @@ pub fn run(args: &ScenarioSchemaArgs) -> Result<()> {
         Some("gpui_component_testing") => {
             print_gpui_schemas();
         }
+        Some("terminal") => {
+            print_terminal_schemas();
+        }
         Some(other) => {
             anyhow::bail!("unknown target: {other}");
         }
@@ -31,6 +34,7 @@ fn print_all_schemas() {
     println!("Available scenario schemas:");
     print_rust_chatbot_schemas();
     print_gpui_schemas();
+    print_terminal_schemas();
 }
 
 fn print_rust_chatbot_schemas() {
@@ -51,6 +55,24 @@ fn print_gpui_schemas() {
     println!("    Configuration for GPUI scrollbar trace scenario");
     println!("  conversation_paint");
     println!("    Configuration for GPUI conversation paint benchmark");
+}
+
+fn print_terminal_schemas() {
+    println!("\nterminal scenarios:");
+    println!("  smoke");
+    println!("    Display-free terminal smoke: echo roundtrip, $HOME start dir, single tab");
+    println!("  splits");
+    println!("    Split panes (right+down), focus moves, zoom regrid, equalize");
+    println!("  tabs");
+    println!("    New tab, next-tab wrap, close confirmation dialog");
+    println!("  scrollback");
+    println!("    Page up into scrollback and scroll-end back to the live screen");
+    println!("  broadcast");
+    println!("    Broadcast toggle, pane exclusion, history overlay open/close");
+    println!("  resize");
+    println!("    Window resize regrids the pane");
+    println!("  full");
+    println!("    Runs every terminal scenario above and writes one report");
 }
 
 #[cfg(test)]
@@ -75,6 +97,14 @@ mod tests {
     fn gpui_target_shows_schemas() {
         let args = ScenarioSchemaArgs {
             target: Some("gpui_component_testing".to_string()),
+        };
+        run(&args).unwrap();
+    }
+
+    #[test]
+    fn terminal_target_shows_schemas() {
+        let args = ScenarioSchemaArgs {
+            target: Some("terminal".to_string()),
         };
         run(&args).unwrap();
     }

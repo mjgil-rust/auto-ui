@@ -89,6 +89,7 @@ dependencies = [
  "anyhow",
  "auto-ui-adapter-gpui",
  "auto-ui-adapter-rust-chatbot",
+ "auto-ui-adapter-terminal",
  "auto-ui-artifacts",
  "auto-ui-core",
  "auto-ui-driver-macos",
@@ -130,6 +131,19 @@ dependencies = [
  "serde",
  "serde_json",
  "tracing",
+]
+
+[[package]]
+name = "auto-ui-adapter-terminal"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "auto-ui-artifacts",
+ "auto-ui-core",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "toml",
 ]
 
 [[package]]

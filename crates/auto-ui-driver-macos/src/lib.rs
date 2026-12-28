@@ -63,10 +63,15 @@ fn get_i64(dict: &CFDictionary<CFString, CFType>, key: CFString) -> Option<i64> 
 }
 
 fn is_capture_window(dict: &CFDictionary<CFString, CFType>) -> bool {
-    let layer = get_i64(dict, unsafe { CFString::wrap_under_get_rule(core_graphics::window::kCGWindowLayer) });
-    let named = get_string(dict, unsafe { CFString::wrap_under_get_rule(kCGWindowName) })
-        .is_some_and(|name| !name.trim().is_empty());
-    let onscreen = dict.find(unsafe { CFString::wrap_under_get_rule(core_graphics::window::kCGWindowIsOnscreen) })
+    let layer = get_i64(dict, unsafe {
+        CFString::wrap_under_get_rule(core_graphics::window::kCGWindowLayer)
+    });
+    let named = get_string(dict, unsafe {
+        CFString::wrap_under_get_rule(kCGWindowName)
+    })
+    .is_some_and(|name| !name.trim().is_empty());
+    let onscreen = dict
+        .find(unsafe { CFString::wrap_under_get_rule(core_graphics::window::kCGWindowIsOnscreen) })
         .and_then(|value| value.downcast::<core_foundation::boolean::CFBoolean>())
         .is_some_and(bool::from);
     layer == Some(0) && named && onscreen
@@ -131,7 +136,9 @@ impl WindowDriver for MacOsWindowDriver {
             // Ignore offscreen helper/tooltip windows from the same process.
             // AX geometry targets window 1, so capturing an arbitrary helper
             // id otherwise measures one window and screenshots another.
-            if !is_capture_window(&dict) { continue; }
+            if !is_capture_window(&dict) {
+                continue;
+            }
             if let Some(window_pid) = get_i64(&dict, unsafe {
                 CFString::wrap_under_get_rule(kCGWindowOwnerPID)
             }) {
@@ -466,9 +473,13 @@ impl WindowDriver for MacOsWindowDriver {
                 .output()
                 .context("failed to start native window capture")?;
             if !output.status.success() {
-                bail!("failed to capture window {window_id}: {}", String::from_utf8_lossy(&output.stderr));
+                bail!(
+                    "failed to capture window {window_id}: {}",
+                    String::from_utf8_lossy(&output.stderr)
+                );
             }
-            image::open(output_path).context("native capture did not produce a valid screenshot")?;
+            image::open(output_path)
+                .context("native capture did not produce a valid screenshot")?;
             return Ok(());
         };
 

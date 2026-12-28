@@ -1,0 +1,13 @@
+version = "1"
+target = "terminal"
+scenario = "smoke"
+
+# Display-free run of the terminal's `--automation-run` mode (no window, no
+# desktop input). Root defaults to $AUTO_UI_TERMINAL_ROOT or ~/git/terminal and
+# the binary defaults to <root>/target/release/terminal.
+[app]
+# root = "/Users/malcom/git/terminal"
+# binary = "target/release/terminal"
+
+[run]
+timeout_ms = 120000

@@ -1,0 +1,11 @@
+version = "1"
+target = "terminal"
+scenario = "full"
+
+# Runs every display-free terminal scenario (smoke, commands, splits, tabs,
+# scrollback, broadcast, resize) and writes one report.
+[app]
+# root = "/Users/malcom/git/terminal"
+
+[run]
+timeout_ms = 120000

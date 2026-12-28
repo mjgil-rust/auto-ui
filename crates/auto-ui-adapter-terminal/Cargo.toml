@@ -1,0 +1,15 @@
+[package]
+name = "auto-ui-adapter-terminal"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+auto-ui-artifacts = { path = "../auto-ui-artifacts" }
+auto-ui-core = { path = "../auto-ui-core" }
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

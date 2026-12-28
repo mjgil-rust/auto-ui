@@ -3,12 +3,13 @@ use std::path::PathBuf;
 use anyhow::{bail, Result};
 use auto_ui_adapter_gpui as gpui;
 use auto_ui_adapter_rust_chatbot as rust_chatbot;
+use auto_ui_adapter_terminal as terminal;
 #[cfg(not(target_os = "macos"))]
 use auto_ui_core::HeadlessDisplay;
 use auto_ui_core::{normalize_name, parse_scenario_file};
 use clap::Args as ClapArgs;
 
-const SUPPORTED_TARGETS: &[&str] = &["rust_chatbot", "gpui_component_testing"];
+const SUPPORTED_TARGETS: &[&str] = &["rust_chatbot", "gpui_component_testing", "terminal"];
 const DEFAULT_GEOMETRY: &str = "1280x800x24";
 
 #[derive(Clone, Debug, ClapArgs)]
@@ -75,6 +76,9 @@ pub fn run(args: Args) -> Result<()> {
             let driver = crate::build_driver()?;
             gpui::run_named_scenario(&*driver, &scenario, scenario_file.value, output_override)?
         }
+        "terminal" => {
+            terminal::run_named_scenario(&scenario, scenario_file.value, output_override)?
+        }
         other => bail!(
             "Unsupported target {other:?}. Supported targets: {}.",
             SUPPORTED_TARGETS.join(", ")
@@ -101,6 +105,7 @@ pub fn validate_selected_scenario(
     match target {
         "rust_chatbot" => rust_chatbot::validate_named_scenario(scenario, value),
         "gpui_component_testing" => gpui::validate_named_scenario(scenario, value),
+        "terminal" => terminal::validate_named_scenario(scenario, value),
         other => bail!(
             "Unsupported target {other:?}. Supported targets: {}.",
             SUPPORTED_TARGETS.join(", ")
@@ -122,6 +127,12 @@ pub fn print_scenarios(target: Option<&str>) {
                 println!("  {scenario}");
             }
         }
+        Some("terminal") => {
+            println!("terminal scenarios:");
+            for scenario in terminal::scenario_names() {
+                println!("  {scenario}");
+            }
+        }
         Some(other) => {
             println!("unknown target: {other}");
         }
@@ -139,6 +150,13 @@ pub fn print_scenarios(target: Option<&str>) {
                 gpui::scenario_names().len()
             );
             for scenario in gpui::scenario_names() {
+                println!("    {scenario}");
+            }
+            println!(
+                "  terminal ({} scenarios)",
+                terminal::scenario_names().len()
+            );
+            for scenario in terminal::scenario_names() {
                 println!("    {scenario}");
             }
         }
@@ -189,6 +207,7 @@ mod tests {
             .to_string();
         assert!(err.contains("rust_chatbot"));
         assert!(err.contains("gpui_component_testing"));
+        assert!(err.contains("terminal"));
     }
 
     #[test]
@@ -255,6 +274,31 @@ mod tests {
         // Verify scenario_names() output aligns with rust-chatbot TOML files
         let expected = &["debug", "header_debug", "prompt_debug"];
         assert_eq!(rust_chatbot::scenario_names(), expected);
+    }
+
+    #[test]
+    fn terminal_scenario_names_match_toml_files() {
+        let expected = &[
+            "smoke",
+            "commands",
+            "splits",
+            "tabs",
+            "scrollback",
+            "broadcast",
+            "resize",
+            "full",
+        ];
+        assert_eq!(terminal::scenario_names(), expected);
+    }
+
+    #[test]
+    fn terminal_full_example_validates() {
+        validate_example("examples/terminal-full.toml").unwrap();
+    }
+
+    #[test]
+    fn terminal_smoke_example_validates() {
+        validate_example("examples/terminal-smoke.toml").unwrap();
     }
 
     #[test]

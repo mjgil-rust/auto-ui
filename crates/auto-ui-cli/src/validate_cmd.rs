@@ -4,6 +4,7 @@ use std::path::PathBuf;
 
 use auto_ui_adapter_gpui as gpui;
 use auto_ui_adapter_rust_chatbot as rust_chatbot;
+use auto_ui_adapter_terminal as terminal;
 use auto_ui_core::{normalize_name, parse_scenario_file};
 
 #[derive(Debug, Args)]
@@ -25,9 +26,12 @@ pub fn run(args: &ValidateScenarioArgs) -> Result<()> {
         "gpui_component_testing" => {
             gpui::validate_named_scenario(&scenario, &scenario_file.value)?;
         }
+        "terminal" => {
+            terminal::validate_named_scenario(&scenario, &scenario_file.value)?;
+        }
         other => {
             anyhow::bail!(
-                "unknown target: {other}. Supported targets: rust_chatbot, gpui_component_testing"
+                "unknown target: {other}. Supported targets: rust_chatbot, gpui_component_testing, terminal"
             );
         }
     }
